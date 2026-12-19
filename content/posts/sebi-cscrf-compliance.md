@@ -8,230 +8,275 @@ author = 'Vivek Sahu'
 description = 'Understand SEBI CSCRF SBOM compliance for India’s financial sector. Learn the 5 scored and 4 ignored fields, why they exist, and how to validate your SBOM using sbomqs.'
 +++
 
-## Overview
+# SEBI CSCRF: Understanding India's SBOM Compliance Requirements
 
-This is the fifth part of our SBOM compliance series. In the [previous post](https://sbom-insights.dev/posts/bsi-tr-03183-v2.0-compliance/), we discussed [**BSI TR-03183-2 v2.0**](https://sbom-insights.dev/posts/bsi-tr-03183-v2.0-compliance/), Germany's updated SBOM compliance framework. In this post, we will discuss **SEBI CSCRF**, the Cyber Security and Cyber Resilience Framework from India's Securities and Exchange Board — what it expects from an SBOM, how it differs from global frameworks, and how to check compliance. Let's go.
+This is the fifth part of our SBOM compliance series. In the [previous post](https://sbom-insights.dev/posts/bsi-tr-03183-v2.0-compliance/), we explored [**BSI TR-03183-2 v2.0**](https://sbom-insights.dev/posts/bsi-tr-03183-v2.0-compliance/), Germany's SBOM compliance framework.
+
+In this post, we'll explore **SEBI CSCRF (Cyber Security and Cyber Resilience Framework)**, introduced by India's Securities and Exchange Board of India. We'll look at what it requires from an SBOM, how its requirements differ from other global frameworks, and how you can assess SBOM compliance.
 
 ## Context
 
-🇮🇳 India's **Securities and Exchange Board of India (SEBI)** published the **Cyber Security and Cyber Resilience Framework (CSCRF)** in 2024. It mandates that **regulated entities** to stock exchanges, clearing corporations, and depositories, maintain **Software Bill of Materials (SBOMs)** for their critical technology infrastructure.
+The **Securities and Exchange Board of India 🇮🇳 (SEBI)** introduced the **Cyber Security and Cyber Resilience Framework (CSCRF)** in August 2024. The framework establishes cybersecurity and cyber resilience requirements for SEBI-regulated entities (REs). Under its supply chain risk management requirements, REs must obtain and maintain SBOMs for their critical systems and relevant software procurements.
 
-SEBI's mandate is sector-specific and targeted. Unlike broad frameworks like NTIA (USA) or BSI (Germany) that apply to general software supply chains, SEBI CSCRF focuses on **financial market infrastructure**, the systems that power India's capital markets. A compromised dependency in a trading engine or settlement system can have systemic consequences. SEBI knows this, and SBOMs are its answer to transparency.
+Unlike broader frameworks such as **NTIA** (USA) and **BSI** (Germany), which address software supply chain transparency more generally, SEBI CSCRF takes a sector-specific approach. It focuses on India's securities market ecosystem, including market infrastructure institutions and other SEBI-regulated entities.
 
-> **Why SBOMs for financial markets?** Because you cannot secure what you cannot see. SEBI CSCRF requires regulated entities to know exactly what software components run in their critical systems, who supplied them, under what license, and whether the dependency graph is complete.
+This focus is important. A compromised software dependency in a trading engine or settlement system could have consequences far beyond a single organization. By requiring SBOMs, SEBI aims to improve visibility into the software components used across these systems.
+
+> **Why do financial markets need SBOMs?** Because you cannot secure what you cannot see. Regulated entities need to know which software components are present in their critical systems, who supplied them, what licenses they use, and whether their dependency relationships are fully captured.
+
+### Beyond the nine fields: Obtaining and maintaining SBOMs
+
+The nine fields listed under §4 are not the only SBOM-related obligations in SEBI CSCRF. Under its cybersecurity supply chain risk management requirements, the framework also specifies when organizations must obtain and maintain SBOMs.
+
+Some important obligations include:
+
+- **Existing critical systems:** REs were required to obtain SBOMs for their existing critical systems within six months of the framework's issuance. This was the original transition timeline established in August 2024.
+- **New critical systems:** SBOMs must be obtained at the time of procurement for new software products and Software-as-a-Service (SaaS) applications used in critical systems.
+- **Keeping SBOMs updated:** SBOMs must be updated with every software upgrade or change.
+- **Legacy and proprietary systems:** Where an SBOM cannot be obtained, the Board, Partners, or Proprietor of the organization must approve the exception with appropriate limitations, rationale, and a risk-management approach.
+- **Vendor empanelment:** Market Infrastructure Institutions (MIIs) must include SBOM requirements as part of their application software vendor empanelment criteria.
+
+This makes it clear that SEBI's expectations go beyond generating an SBOM. They also cover its procurement, maintenance, and governance throughout the software lifecycle.
 
 ## What makes SEBI CSCRF different?
 
-SEBI CSCRF §4 lists **nine SBOM requirements**. But here is the thing, only **five** of them can be directly represented in standard SBOM formats (SPDX and CycloneDX). The remaining four describe **processes and operational attributes** that SBOM files simply do not carry.
+Section 4 of SEBI CSCRF lists **nine SBOM requirements**. However, there is an important distinction when it comes to automated evaluation: only **five of these requirements** can be directly evaluated using standard SBOM fields in formats such as SPDX and CycloneDX. The remaining four do not have corresponding standard fields used by the `sbomqs` compliance profile.
 
-This is an important distinction. SEBI is not asking for an exhaustive, hundred-field SBOM. It is asking for a **focused, implementation-ready** SBOM that covers the essentials of component identification, integrity, and transparency. And it is honest about what belongs in an SBOM versus what belongs in organizational policy.
+One important clarification: this five-versus-four classification comes from the `sbomqs` implementation and its interpretation of SPDX and CycloneDX. It is not a distinction that SEBI explicitly makes in the framework. SEBI lists all nine requirements, and organizations remain responsible for addressing all of them.
 
-Here is what sets SEBI apart:
+This distinction matters. SEBI provides a focused set of SBOM requirements covering component identification, integrity, and transparency. It also includes operational and governance-related requirements that cannot be directly evaluated through standard SBOM field mappings.
 
-- **Financial sector focus.** SEBI CSCRF applies only to stock exchanges, clearing corporations, and depositories. Not every software vendor in India. This makes the scope narrow but the stakes high.
+Here is what sets SEBI CSCRF apart:
 
-- **Implementation over completeness.** SEBI does not demand the exhaustive field lists of BSI v2.1 or the process metadata of NTIA 2026. It asks for five concrete, actionable fields that tooling can actually generate and validate.
+- **Financial sector focus:** SEBI CSCRF applies to SEBI-regulated entities across India's securities market ecosystem. It is not a universal requirement for every software vendor in India. This makes its scope sector-specific, with particular importance for organizations operating critical systems.
 
-- **Process-aware honesty.** Four of SEBI's nine requirements (encryption used, update frequency, access control, error handling) are acknowledged as **operational procedures** that live outside the SBOM file itself. This is refreshingly pragmatic.
+- **Focused and actionable requirements:** Rather than prescribing the extensive component-level requirements found in BSI TR-03183-2 v2.1 or the broader practices covered by the NTIA Minimum Elements, SEBI lists nine SBOM-related requirements covering component identification, dependencies, integrity, and operational practices.
 
-Now, let's walk through each field.
+- **Separation of SBOM data and operational responsibilities:** Four of the nine requirements — encryption used, update frequency, access control, and error handling — are not directly evaluated by `sbomqs` because standard SPDX and CycloneDX fields do not provide the mappings used by its compliance profile. Organizations need to address these through their operational procedures and governance frameworks.
+
+Now, let's walk through each of the nine requirements.
 
 ## SEBI CSCRF §4 Required Fields
 
-SEBI CSCRF §4 defines nine requirements. `sbomqs` evaluates **five** that can be directly represented in SPDX and CycloneDX. The remaining four appear in the compliance report for awareness but do not affect the score.
+SEBI CSCRF §4 lists nine requirements. As mentioned earlier, `sbomqs` evaluates **five** that can be directly represented through standard SPDX and CycloneDX field mappings. The remaining four appear in the compliance report for awareness but do not contribute to the score.
+
+The interpretations, accepted values, and format mappings discussed below reflect the `sbomqs` implementation. They should not be confused with additional field-level specifications issued by SEBI.
 
 ### 1. License Information
 
-Official definition (§4.a):
+**Official definition (§4.a):**
+
 > "License information"
 
-This is the most concise field definition in any compliance framework we have covered. SEBI simply says: tell us the license. Why? Because license compliance is a **precondition for operational risk management** in regulated environments. A component with an incompatible or unknown license can expose the organization to legal liability, which translates directly into financial and reputational risk.
+This is perhaps the simplest field definition among the compliance frameworks we have covered so far. SEBI simply asks organizations to provide license information for their software components.
 
-SEBI does not mandate SPDX identifiers specifically, but `sbomqs` enforces them because they are the only machine-processable way to answer the question: "What license is this component under?"
+*Why does this matter?* Because license compliance is a **precondition for operational risk management** in regulated environments. A component with an incompatible or unknown license can expose an organization to legal liabilities, which may eventually translate into financial and reputational risks.
 
-Accepted values:
+SEBI does not explicitly mandate the use of SPDX license identifiers. However, `sbomqs` uses standardized SPDX license identifiers and expressions wherever applicable because they provide a consistent, machine-readable way to identify component licenses. Clearly identified proprietary or custom licenses are also accepted.
 
-- Valid SPDX license identifier (e.g., `MIT`, `Apache-2.0`)
-- SPDX license expression (e.g., `MIT OR Apache-2.0`)
-- Proprietary or custom license with clear identification
+**Accepted values:**
 
-**SBOM Mapping:**
+- Valid SPDX license identifier (e.g., `MIT`, `Apache-2.0`).
+- SPDX license expression (e.g., `MIT OR Apache-2.0`).
+- Proprietary or custom license name with clear identification.
 
-- SPDX v2.3+:
-  - `packages[].licenseConcluded` (preferred)
-  - `packages[].licenseDeclared` (fallback)
+#### SBOM Mapping
 
-- SPDX v3.0.1+:
-  - `Relationship` with `relationshipType: hasConcludedLicense` → `simplelicensing_LicenseExpression` (primary)
-  - `Relationship` with `relationshipType: hasDeclaredLicense` → `simplelicensing_LicenseExpression` (fallback)
+- **SPDX v2.3+:**
+  - `packages[].licenseConcluded` (preferred).
+  - `packages[].licenseDeclared` (fallback).
 
-- CycloneDX v1.4+:
-  - `components[].licenses[].license.id` or `license.name`
-  - `components[].licenses[].expression`
+- **SPDX v3.0.1+:**
+  - `Relationship` with `relationshipType: hasConcludedLicense` → `simplelicensing_LicenseExpression` (primary).
+  - `Relationship` with `relationshipType: hasDeclaredLicense` → `simplelicensing_LicenseExpression` (fallback).
 
-- CycloneDX v1.6+:
-  - `components[].licenses[].license.acknowledgement`: "concluded" (primary) or "declared" (fallback)
+- **CycloneDX v1.4+:**
+  - `components[].licenses[].license.id` or `license.name`.
+  - `components[].licenses[].expression`.
+
+- **CycloneDX v1.6+:**
+  - `components[].licenses[].license.acknowledgement`: `"concluded"` (primary) or `"declared"` (fallback).
 
 ### 2. Name of the Supplier
 
-Official definition (§4.b):
+**Official definition (§4.b):**
+
 > "Name of the supplier"
 
-SEBI requires an identifiable supplier for every component. Not the originator. Not the manufacturer. The **supplier** — the entity that distributes the component to you. This matters in financial markets because supply chain attacks often happen at the distribution layer, not the authoring layer.
+SEBI requires every software component to have an identifiable supplier. Here, the distinction is important: SEBI asks for the **supplier**, not necessarily the originator or manufacturer. The supplier is the entity responsible for providing or distributing the component to the organization.
 
-Accepted values:
+*Why does this matter?* In financial markets, supply chain attacks can occur at different stages, including the distribution of software. Knowing who supplies a component helps organizations establish accountability and better understand their software supply chain.
 
-- Organization name(e.g., Apache Software Foundation)
-- Person name (for individual-maintained projects)
-- Valid email address (as a machine-readable identifier)
+**Accepted values:**
 
-> Placeholder values like `NOASSERTION`, `NONE`, or `Unknown` are **not** accepted.
+- Organization name (e.g., Apache Software Foundation).
+- Person's name (for individually maintained projects).
+- Valid email address (as a machine-readable identifier).
+
+> Placeholder values such as `Unknown` or `N/A` are **not accepted**.
 
 **SBOM Mapping:**
 
-- SPDX v2.3+:
-  - `packages[].supplier`: `Person:` or `Organization:` with name or email
+- **SPDX v2.3+:**
+  - `packages[].supplier`: `Person:` or `Organization:` with a name or email address.
 
-- SPDX v3.0.1+:
-  - `software_Package.suppliedBy` → `Organization.name` / `Organization.externalIdentifiers` (email) or `Person.name` / `Person.externalIdentifiers` (email)
+- **SPDX v3.0.1+:**
+  - `software_Package.suppliedBy` → `Organization.name` / `Organization.externalIdentifiers` (email) or `Person.name` / `Person.externalIdentifiers` (email).
 
-- CycloneDX v1.4+:
-  - `components[].supplier.name`
-  - `components[].supplier.contact.email`
+- **CycloneDX v1.4+:**
+  - `components[].supplier.name`.
+  - `components[].supplier.contact.email`.
 
 ### 3. All Primary Components with Transitive Dependencies and Relationships
 
-Official definition (§4.c):
+**Official definition (§4.c):**
+
 > "All primary (top level) components with all their transitive dependencies (including third-party dependencies whether in-house or open-source components) and relationships"
 
-This is SEBI's dependency requirement, and it is **explicitly transitive**. It;s not just about direct dependencies nor just about top-level components. It's more about full dependency graph, including third-party, open-source, and in-house components.
+This is SEBI's dependency requirement, and the key word here is **transitive**. It is not limited to direct dependencies or top-level components. Instead, it requires a complete dependency graph that includes third-party, open-source, and in-house components, along with their relationships.
 
-`sbomqs` evaluates the **structural integrity** of this graph: whether dependencies are declared, all references resolve to actual components, and every component is reachable from the primary component. Orphaned components (those with no path from the primary) are flagged as gaps.
+`sbomqs` evaluates the **structural integrity** of this graph by checking whether dependencies are declared, whether all dependency references resolve to actual components, and whether every component is reachable from a primary component. Orphaned components (those with no dependency path connecting them to a primary component) are flagged as gaps.
 
-> **Important limitation:** `sbomqs` cannot verify if the producer discovered every real-world transitive dependency. That depends on the scanner used. A producer could declare 5 dependencies when the software actually has 50, and `sbomqs` would score the structural integrity of those 5 highly. Structural integrity is necessary but not sufficient for true exhaustive discovery.
+> **Important limitation:** `sbomqs` cannot verify whether the SBOM producer has discovered every actual transitive dependency in the software. That depends on the scanning and discovery tools used during SBOM generation. For example, a producer could declare only 5 dependencies when the software actually contains 50. `sbomqs` may still give the declared dependency graph a high structural integrity score. In other words, structural integrity is necessary, but it is not sufficient to guarantee exhaustive dependency discovery.
 
 **SBOM Mapping:**
 
-- SPDX v2.3+:
-  - `relationships[]` with `relationshipType: DEPENDS_ON`, `CONTAINS`, `DESCRIBES`
+- **SPDX v2.3+:**
+  - `relationships[]` with `relationshipType: DEPENDS_ON`, `CONTAINS`, or `DESCRIBES`.
 
-- SPDX v3.0.1+:
-  - `Relationship` with `relationshipType: dependsOn`, `contains`, `describes`
+- **SPDX v3.0.1+:**
+  - `Relationship` with `relationshipType: dependsOn`, `contains`, or `describes`.
 
-- CycloneDX v1.4+:
-  - `dependencies[]` graph with `ref` and `dependsOn[]`
+- **CycloneDX v1.4+:**
+  - `dependencies[]` graph with `ref` and `dependsOn[]`.
 
 ### 4. Known Unknown (Incomplete Dependency Graph)
 
-Official definition (§4.g):
+**Official definition (§4.g):**
+
 > "Known unknown (where a SBOM does not include a full dependency graph)"
 
-This is SEBI's most distinctive field which requires the producer to **explicitly declare when the dependency graph is incomplete**. This is about honesty or transparency, not structural correctness. The producer must acknowledge gaps rather than silently presenting a partial graph as exhaustive.
+This is one of SEBI's most distinctive requirements. It asks the SBOM producer to **explicitly declare when the dependency graph is incomplete**. The focus here is on transparency rather than structural correctness. Producers should acknowledge known gaps instead of silently presenting a partial dependency graph as complete.
 
-Accepted values:
+**Accepted values:**
 
-- **Complete**: all dependencies enumerated
-- **Incomplete**: partial graph acknowledged
-- **Unknown**: no assertion made
+- **Complete:** All dependencies have been enumerated.
+- **Incomplete:** The dependency graph is partial, and its incompleteness is acknowledged.
+- **Unknown / No assertion:** The producer makes no assertion about the completeness of the dependency graph.
 
-> **Important limitation:** SPDX 2.3 does not provide a standard data field for completeness declarations. Therefore, `sbomqs` marks this field as **ignored for SPDX 2.3**. Organizations using SPDX 2.3 should upgrade to SPDX 3.0 or CycloneDX if they need to satisfy this SEBI requirement.
+An explicit `Unknown` or `No assertion` is accepted, but it scores lower than an explicit completeness declaration. An absent completeness declaration is treated as a gap in formats that support this information.
+
+> **Important limitation:** SPDX 2.3 does not provide a standard field to declare dependency graph completeness. As a result, `sbomqs` marks this requirement as **ignored for SPDX 2.3**. Organizations using SPDX 2.3 should consider upgrading to SPDX 3.0 or CycloneDX to represent this information and evaluate this SEBI requirement directly.
 
 **SBOM Mapping:**
 
-- SPDX v3.0.1+:
-  - `Relationship.completeness`: `"complete"`, `"incomplete"`, or `"noAssertion"`
+- **SPDX v3.0.1+:**
+  - `Relationship.completeness`: `"complete"`, `"incomplete"`, or `"noAssertion"`.
 
-- CycloneDX v1.4+:
-  - `compositions[].aggregate`: `"complete"`, `"incomplete"`, or `"unknown"`
+- **CycloneDX v1.4+:**
+  - `compositions[].aggregate`: `"complete"`, `"incomplete"`, or `"unknown"`.
 
-- SPDX v2.3+:
-  - **No native field.** Evaluation is ignored by sbomqs.
+- **SPDX v2.3+:**
+  - **No native field.** Evaluation is ignored by `sbomqs`.
 
 ### 5. Cryptographic Hash of the Components
 
-Official definition (§4.e):
+**Official definition (§4.e):**
+
 > "Cryptographic hash of the components"
 
-SEBI requires a cryptographic hash for integrity verification. Unlike BSI v2.1, which mandates SHA-512 specifically, SEBI does not prescribe an algorithm. `sbomqs` accepts SHA-256 and stronger, and flags MD5/SHA-1 as weak.
+SEBI requires cryptographic hashes for software components to support integrity verification. These hashes help organizations verify that a component has not been modified or tampered with.
 
-Accepted values:
+Unlike BSI TR-03183-2 v2.1, which specifically mandates SHA-512, SEBI does not prescribe a particular hashing algorithm. Instead, `sbomqs` accepts SHA-256 and stronger algorithms while flagging weaker algorithms such as MD5 and SHA-1.
 
-- Strong: `SHA-256`, `SHA-384`, `SHA-512`, `SHA3-256`, etc.
-- Weak (accepted but flagged): `MD5`, `SHA-1`
+**Accepted values:**
+
+- **Strong:** `SHA-256`, `SHA-384`, `SHA-512`, `SHA3-256`, `SHA3-384`, `SHA3-512`, etc.
+- **Weak (accepted but flagged):** `MD5`, `SHA-1`.
 
 **SBOM Mapping:**
 
-- SPDX v2.3+:
-  - `packages[].checksums[]` with `algorithm` and `checksumValue`
+- **SPDX v2.3+:**
+  - `packages[].checksums[]` with `algorithm` and `checksumValue`.
 
-- SPDX v3.0.1+:
-  - `software_File.verifiedUsing[]` with `Hash` elements
+- **SPDX v3.0.1+:**
+  - `software_Package.verifiedUsing[]` with `Hash` elements.
+  - `software_File.verifiedUsing[]` with `Hash` elements.
 
-- CycloneDX v1.4+:
-  - `components[].hashes[]` with `alg` and `content`
+- **CycloneDX v1.4+:**
+  - `components[].hashes[]` with `alg` and `content`.
 
-## SEBI CSCRF §4 Fields Not Supported by SBOM Formats
+The five requirements discussed above can be evaluated through standard SBOM field mappings in SPDX and CycloneDX. However, SEBI CSCRF goes beyond the information that can be directly evaluated from an SBOM file.
 
-| SEBI Requirement | Why Ignored |
+The remaining four requirements focus on encryption, update frequency, access control, and error handling. These are not directly mapped to standard SBOM fields in the `sbomqs` compliance profile. Let's look at each of them.
+
+## SEBI CSCRF §4 Requirements Not Directly Evaluated by sbomqs
+
+| SEBI Requirement | Why Not Directly Evaluated |
 |------------------|-------------|
-| Encryption used (§4.d) | No standard SBOM data field. Encryption status is deployment/runtime metadata. |
+| Encryption used (§4.d) | No standard SBOM data field used by the profile. Encryption status is typically deployment/runtime metadata. |
 | Frequency of updates (§4.f) | Process metadata. Describes how often the SBOM is refreshed. |
 | Access control (§4.h) | Governance metadata. Describes who can access the SBOM. |
 | Methods for accommodating occasional incidental errors (§4.i) | Process/policy attribute. Describes organizational error-handling practices. |
 
-Organizations must address these four requirements through **operational procedures and governance frameworks** outside the scope of automated SBOM tooling.
+These four requirements are not necessarily less important just because they cannot be represented through the standard SBOM field mappings used by `sbomqs`. Organizations must address them through **operational procedures and governance frameworks**, outside the scope of automated SBOM generation and validation tools.
+
+Remember, these requirements are still part of SEBI CSCRF. The fact that `sbomqs` does not score them does not mean organizations can ignore them.
 
 ## SEBI CSCRF Field Summary Table
 
-| # | Field | Level | SEBI Section | Score Impact |
-|---|-------|-------|--------------|--------------|
-| 1 | License information | Component | §4.a | Required |
-| 2 | Name of the supplier | Component | §4.b | Required |
-| 3 | All primary components with transitive deps | Document + Component | §4.c | Required |
-| 4 | Known unknown (completeness) | Document + Component | §4.g | Required |
-| 5 | Cryptographic hash | Component | §4.e | Required |
-| 6 | Encryption used | — | §4.d | Ignored |
-| 7 | Frequency of updates | — | §4.f | Ignored |
-| 8 | Access control | — | §4.h | Ignored |
-| 9 | Error handling methods | — | §4.i | Ignored |
+Now that we have covered all nine requirements, let's bring them together in one place. The table below summarizes each field, its scope within an SBOM, the corresponding SEBI section, and whether `sbomqs` evaluates it.
 
-## How to evaluate your SBOM against SEBI CSCRF
+| # | Field | Level | SEBI Section | Evaluation by sbomqs |
+|---|-------|-------|--------------|----------------------|
+| 1 | License information | Component | §4.a | Scored |
+| 2 | Name of the supplier | Component | §4.b | Scored |
+| 3 | All primary components with transitive dependencies | Document + Component | §4.c | Scored |
+| 4 | Known unknown (completeness) | Document + Component | §4.g | Scored |
+| 5 | Cryptographic hash | Component | §4.e | Scored |
+| 6 | Encryption used | — | §4.d | Not scored |
+| 7 | Frequency of updates | — | §4.f | Not scored |
+| 8 | Access control | — | §4.h | Not scored |
+| 9 | Error handling methods | — | §4.i | Not scored |
 
-At this point, we've looked at why SEBI CSCRF exists and what each field expects. The next natural question is:
+As the table shows, `sbomqs` evaluates five requirements that can be mapped to standard SBOM fields. The remaining four are included in the report for awareness but do not contribute to the score.
+
+## How to Evaluate Your SBOM Against SEBI CSCRF
+
+So far, we've explored why SEBI CSCRF requires SBOMs and what each of its nine requirements expects. The next natural question is:
 
 > How do you actually check whether your SBOM meets SEBI requirements?
 
-This is where [sbomqs](https://github.com/interlynk-io/sbomqs) comes in.
+This is where [**sbomqs**](https://github.com/interlynk-io/sbomqs) comes in.
 
-**sbomqs** is an open-source CLI tool that evaluates SBOMs after they are generated. It checks both SBOM quality and compliance against standard frameworks, including SEBI CSCRF.
+`sbomqs` is an open-source CLI tool that evaluates SBOMs after they are generated. It assesses both SBOM quality and compliance against established frameworks, including SEBI CSCRF.
 
-Run a single command to score your SBOM against SEBI:
+You can evaluate your SBOM against SEBI CSCRF using a single command:
 
 ```bash
 sbomqs score --profile sebi your-sbom.spdx.json
 
-or 
-
+# Alternatively:
 sbomqs score --profile sebi-cscrf your-sbom.spdx.json
 ```
 
-And the output looks like this:
+And the output looks something like this:
 
 ```bash
-SBOM Quality Score: 10.0/10.0     Grade: A    Components: 2      EngineVersion: 6    File: complete-valid.spdx23.json
+SBOM Quality Score: 10.0/10.0     Grade: A    Components: 2      EngineVersion: 6    File: complete-valid.cdx.json
 
 
 +----------------+-------------------------+------------------------+--------------------------------+
 |    PROFILE     |         FEATURE         |         STATUS         |              DESC              |
 +----------------+-------------------------+------------------------+--------------------------------+
-| SEBI CSCRF     | comp_license            | 10.0/10.0              | license information (concluded  |
+| SEBI CSCRF     | comp_license            | 10.0/10.0              | license information (concluded |
 |                |                         |                        | or declared) declared for all  |
 |                |                         |                        | components                     |
 +                +-------------------------+------------------------+--------------------------------+
 |                | comp_supplier           | 10.0/10.0              | supplier name declared for all |
 |                |                         |                        | components                     |
 +                +-------------------------+------------------------+--------------------------------+
-|                | comp_dependencies         | 10.0/10.0            | dependency relationships       |
+|                | comp_dependencies       | 10.0/10.0              | dependency relationships       |
 |                |                         |                        | declared for all components    |
 +                +-------------------------+------------------------+--------------------------------+
 |                | comp_hash               | 10.0/10.0              | cryptographic hash declared    |
@@ -246,11 +291,11 @@ SBOM Quality Score: 10.0/10.0     Grade: A    Components: 2      EngineVersion: 
 +                +-------------------------+------------------------+--------------------------------+
 |                | sbom_update_frequency   | 0.0/10.0 (ignored)     | Not supported by SPDX/CycloneDX|
 |                |                         |                        | — no standard field for update |
-|                |                         |                        | frequency                    |
+|                |                         |                        | frequency                      |
 +                +-------------------------+------------------------+--------------------------------+
 |                | sbom_access_control     | 0.0/10.0 (ignored)     | Not supported by SPDX/CycloneDX|
 |                |                         |                        | — no standard field for access |
-|                |                         |                        | control                      |
+|                |                         |                        | control                        |
 +                +-------------------------+------------------------+--------------------------------+
 |                | sbom_error_handling     | 0.0/10.0 (ignored)     | Not supported by SPDX/CycloneDX|
 |                |                         |                        | — no standard field for error- |
@@ -263,39 +308,47 @@ Required Fields : 5/5 compliant
 Love to hear your feedback https://forms.gle/anFSspwrk7uSfD7Q6
 ```
 
-The output gives you two clear sections:
+The output separates the evaluation into two groups:
 
-- **Required fields** (5 checks): license, supplier, dependencies, hash, and known unknown.
-- **Ignored fields** (4 checks, marked `ignored`): encryption, update frequency, access control, and error handling.
+- **Scored fields (5 checks):** License, supplier, dependencies, hash, and known unknown.
+- **Not-scored fields (4 checks):** Encryption, update frequency, access control, and error handling.
 
-Notice the `(ignored)` label in the STATUS column, `sbomqs` clearly distinguishes required from ignored, so you know exactly which fields are actionable in the SBOM versus which require organizational policy.
+Notice the `(ignored)` label in the `STATUS` column. `sbomqs` clearly distinguishes between requirements that can be evaluated directly from the SBOM and those that need to be addressed through organizational policies and procedures.
 
-For detailed compliance evaluation:
+**Important:** A 10/10 score from `sbomqs` does not mean an organization is fully compliant with SEBI CSCRF. It indicates that the SBOM satisfies the five requirements evaluated by the tool. The remaining four requirements, along with SEBI's broader SBOM procurement and maintenance obligations, must be addressed separately by the organization. Think of `sbomqs` as an SBOM quality and compliance assessment tool, not a complete SEBI compliance certification mechanism.
+
+For a more detailed compliance evaluation, you can also run:
 
 ```bash
 sbomqs compliance --sebi your-sbom.spdx.json
 ```
 
-This gives you per-component, per-field compliance breakdown with individual scores.
+This provides a per-component, per-field compliance breakdown, along with individual scores, helping you identify exactly where your SBOM meets the requirements and where improvements are needed.
 
-## Conclusion and what's next
+## Conclusion and What's Next
 
-In this post, we discussed **SEBI CSCRF**, India's targeted SBOM compliance framework for financial market infrastructure. We looked at the motivation behind it: not exhaustive completeness, but **focused transparency** for high-stakes systems where a single compromised dependency can have systemic consequences.
+In this post, we explored **SEBI CSCRF**, India's sector-specific SBOM compliance framework for its securities market ecosystem. We looked at the motivation behind it: improving software supply chain transparency and managing risks in critical systems where a compromised software dependency could have consequences beyond a single organization.
 
-We discussed SEBI's pragmatic five-field requirement: license, supplier, transitive dependencies, known unknowns, and cryptographic hash. And we discussed the four ignored fields: encryption, update frequency, access control, and error handling, which SEBI acknowledges as operational procedures outside the scope of SBOM data.
+We explored all nine SBOM requirements listed by SEBI, including license information, supplier details, transitive dependencies, known unknowns, cryptographic hashes, and the four operational and governance-related requirements.
 
-We walked through all nine requirements: what SEBI officially expects, why each field matters, and how it maps to SPDX and CycloneDX. And we saw how `sbomqs` evaluates your SBOM against SEBI CSCRF with a single command, clearly separating required from ignored compliance.
+We also examined how these requirements map to SPDX and CycloneDX, where standard SBOM field mappings are available, and where automated evaluation has limitations.
 
-If you are building or operating critical technology infrastructure for India's financial markets, aligning with SEBI CSCRF now puts you ahead of the regulatory curve.
+Finally, we saw how `sbomqs` evaluates five of the nine requirements using a single command, clearly distinguishing between requirements that can be validated through standard SBOM fields and those that need separate organizational processes.
 
-In the next post of this series, we'll look at **CERT-In Technical Guidelines v2.0** — India's national cyber security response team's broader SBOM requirements for government and essential services.
+Beyond the nine fields, we also looked at SEBI's expectations around obtaining SBOMs during procurement, maintaining them through software upgrades and changes, and handling legacy or proprietary systems where an SBOM cannot be obtained.
+
+For organizations building or operating critical technology infrastructure in India's securities market, understanding and aligning with SEBI CSCRF is an important step towards improving software supply chain transparency and managing operational risk.
+
+In the next post of this series, we'll explore **CERT-In Technical Guidelines v2.0** and their broader SBOM requirements for government organizations and essential services.
 
 ## Resources
 
-- [SEBI CSCRF Framework (2024)](https://www.sebi.gov.in) — Official SEBI circular
+- [SEBI CSCRF Framework (2024)](https://www.sebi.gov.in/legal/circulars/aug-2024/cybersecurity-and-cyber-resilience-framework-cscrf-for-sebi-regulated-entities-res-_85964.html) — Official SEBI circular, August 20, 2024.
 - [sbomqs GitHub](https://github.com/interlynk-io/sbomqs)
-- [sbomqs SEBI compliance docs](https://github.com/interlynk-io/sbomqs/blob/main/docs/reference/sebi-cscrf-compliance.md)
+- [sbomqs SEBI compliance documentation](https://github.com/interlynk-io/sbomqs/blob/main/docs/reference/sebi-cscrf-compliance.md)
 - [SEBI CSCRF Compliance Reference](https://sbom-insights.dev/reference/sebi-cscrf-compliance/)
+- [SPDX Specifications](https://spdx.dev/specifications/)
+- [CycloneDX Specification](https://cyclonedx.org/specification/)
 - [Part 1: NTIA Minimum Elements](https://sbom-insights.dev/posts/ntia-minimum-elements-2021-compliance/)
 - [Part 2: FSCT](https://sbom-insights.dev/posts/fsct/)
 - [Part 3: BSI TR-03183-2 v1.1](https://sbom-insights.dev/posts/bsi-tr-03183-v1.1-compliance/)
