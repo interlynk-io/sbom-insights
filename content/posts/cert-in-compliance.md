@@ -67,15 +67,14 @@ In practice, SBOMs can be generated automatically by tools, manually by individu
 
 **sbomqs Interpretation:**
 
-`sbomqs` treats this as a document-level field and accepts **Tool, Person, or Organization** as valid author information. An empty or missing author is considered non-compliant by the profile.
+`sbomqs` treats this as a document-level field. For SPDX, only **Person** and **Organization** creators are accepted; tool entries are recorded separately. For CycloneDX, authors are drawn from `metadata.authors[]`. An empty or missing author is considered non-compliant by the profile.
 
 **SBOM Mappings:**
 
 - **SPDX v2.3+:**
-  - `creationInfo.creators[]` — `Organization:`, `Person:`, or `Tool:`
+  - `creationInfo.creators[]` — `Organization:`, `Person:`
 - **SPDX v3.0.1+:**
   - `CreationInfo.createdBy[]` → `Organization` / `Person`
-  - `CreationInfo.createdUsing[]` → `Tool`
 - **CycloneDX v1.4+:**
   - `metadata.authors[]`
   - `metadata.tools[].name` / `metadata.tools[].version`
@@ -176,11 +175,9 @@ Names and versions help identify components, but they do not always explain thei
 **SBOM Mappings:**
 
 - **SPDX v2.3+:**
-  - `packages[].summary` (primary)
-  - `packages[].description` (fallback)
+  - `packages[].description`
 - **SPDX v3.0.1+:**
-  - `software_Package.summary` (primary)
-  - `software_Package.description` (fallback)
+  - `software_Package.description`
 - **CycloneDX v1.4+:**
   - `components[].description`
 
@@ -262,6 +259,8 @@ Representing these relationships is important because a flat inventory of compon
 
 It is important to understand that structural integrity does not guarantee that every real-world dependency has been discovered. That depends on the scanner or generator used to create the SBOM.
 
+> **Note:** In the `sbomqs score` output, dependency completeness is evaluated at the SBOM level and produces a single score; the `compliance` command repeats the same result per component for visibility.
+
 **SBOM Mappings:**
 
 - **SPDX v2.3+:**
@@ -316,9 +315,7 @@ This is especially useful when software components are distributed through multi
 
 **sbomqs Interpretation:**
 
-`sbomqs` checks whether a component has a cryptographic hash and evaluates the strength of the hash algorithm.
-
-The CERT-In scoring profile accepts SHA-256 and stronger algorithms, while flagging weaker algorithms such as MD5 and SHA-1.
+`sbomqs` checks whether a component has at least one cryptographic hash. Any recognized hash algorithm satisfies this criterion.
 
 **SBOM Mappings:**
 
@@ -430,7 +427,7 @@ A unique identifier helps distinguish one software component from another, even 
 
 **sbomqs Interpretation:**
 
-`sbomqs` checks whether a component has at least one recognized unique identifier. It prefers PURL (Package URL) as the primary identifier but also accepts CPE and SWID identifiers.
+`sbomqs` checks whether a component has at least one recognized unique identifier. It accepts PURL (Package URL), CPE, or SWID identifiers.
 
 **SBOM Mappings:**
 
@@ -471,7 +468,6 @@ CycloneDX does not define a standard per-component comment field, so this criter
   - `software_Package.comment`
 - **CycloneDX v1.4+:**
   - No standard per-component comment field; evaluated as N/A.
- 
 
 Now we have covered the SBOM requirements defined by CERT-In, the next step is to understand how these requirements can be evaluated in practice. Let's look at how sbomqs implements the CERT-In profile and assesses an SBOM against the criteria it supports.
 
@@ -495,7 +491,7 @@ sbomqs score --profile certin testdata/certin/cdx/complete-valid.cdx.json
 O/p:
 
 ```bash
-SBOM Quality Score: 10.0/10.0	 Grade: A	Components: 2 	 EngineVersion: 8	File: testdata/certin/cdx/complete-valid.cdx.json
+SBOM Quality Score: 10.0/10.0     Grade: A    Components: 2      EngineVersion: 8    File: testdata/certin/cdx/complete-valid.cdx.json
 
 
 +--------------------------------+-------------------------+---------------------+--------------------------------+
@@ -590,7 +586,7 @@ SBOM Quality Score: 10.0/10.0	 Grade: A	Components: 2 	 EngineVersion: 8	File: t
 |                                | sbom_depth              | N/A (not evaluated) | Not supported by               |
 |                                |                         |                     | SPDX/CycloneDX — dependency    |
 |                                |                         |                     | depth is generator             |
-|                                |                         |                     | configuration, not SBOM        |
+|                                |                         |                     | configuration, not SBOM      |
 |                                |                         |                     | content                        |
 +                                +-------------------------+---------------------+--------------------------------+
 |                                | sbom_distribution       | N/A (not evaluated) | Not supported by               |
@@ -612,7 +608,7 @@ SBOM Quality Score: 10.0/10.0	 Grade: A	Components: 2 	 EngineVersion: 8	File: t
 
 
 Summary:
-Required Fields   : 14/14 compliant (13 not evaluated â tool limitation)
+Required Fields   : 14/14 compliant (13 not evaluated — tool limitation)
 
 Love to hear your feedback https://forms.gle/anFSspwrk7uSfD7Q6
 
@@ -620,6 +616,7 @@ Love to hear your feedback https://forms.gle/anFSspwrk7uSfD7Q6
 ```
 
 The output provides:
+
 - **Field-level evaluation:** Shows the status of each field included in the CERT-In profile.
 - **Component-level coverage:** Indicates whether the required information is declared across the components in the SBOM.
 - **Overall score:** Provides a consolidated view of the SBOM's quality against the selected profile.
@@ -645,8 +642,8 @@ The current `sbomqs` CERT-In profile evaluates 15 criteria: 14 data fields and t
 | 3 | Component Description | Component | §4.2 #3 | Required |
 | 4 | Component Supplier | Component | §4.2 #4 | Required |
 | 5 | Component License | Component | §4.2 #5 | Required |
-| 6 | Component Dependencies | Document + Component | §4.2 #7 | Required |
-| 7 | Known Unknowns (Completeness) | Document + Component | Practices #3 | Required |
+| 6 | Component Dependencies | Document | §4.2 #7 | Required |
+| 7 | Known Unknowns (Completeness) | Document | Practices #3 | Required |
 | 8 | Checksums or Hashes | Component | §4.2 #14 | Required |
 | 9 | Author of SBOM Data | Document | §4.2 #16 | Required |
 | 10 | Timestamp | Document | §4.2 #17 | Required |
@@ -660,6 +657,7 @@ The current `sbomqs` CERT-In profile evaluates 15 criteria: 14 data fields and t
 While the profile covers these 15 criteria, the CERT-In guidelines include additional data fields and practices that are not part of the current automated scoring. These requirements are still important for organizations aiming to address the guidelines more comprehensively.
 
 ## Fields and practices not evaluated by the sbomqs
+
 The CERT-In guidelines go beyond the criteria evaluated by `sbomqs`. They also include additional data fields and organizational practices that are not currently covered by the profile's scoring.
 
 The following table summarizes these requirements and explains why they are not included in the current automated evaluation.
